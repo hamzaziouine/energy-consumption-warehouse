@@ -1,0 +1,140 @@
+{
+  "errors_by_use": [
+    {
+      "nb_predictions": 833, 
+      "avg_target": 3771.28, 
+      "mae": 3677.84, 
+      "primary_use": "Services", 
+      "rmse": 13255.63
+    }, 
+    {
+      "nb_predictions": 18119, 
+      "avg_target": 398.76, 
+      "mae": 321.59, 
+      "primary_use": "Entertainment/public assembly", 
+      "rmse": 2903.42
+    }, 
+    {
+      "nb_predictions": 36994, 
+      "avg_target": 575.96, 
+      "mae": 442.26, 
+      "primary_use": "Office", 
+      "rmse": 2858.61
+    }, 
+    {
+      "nb_predictions": 68979, 
+      "avg_target": 507.22, 
+      "mae": 405.98, 
+      "primary_use": "Education", 
+      "rmse": 2390.39
+    }, 
+    {
+      "nb_predictions": 3367, 
+      "avg_target": 866.43, 
+      "mae": 715.96, 
+      "primary_use": "Healthcare", 
+      "rmse": 1995.61
+    }, 
+    {
+      "nb_predictions": 14038, 
+      "avg_target": 294.76, 
+      "mae": 220.17, 
+      "primary_use": "Public services", 
+      "rmse": 1193.27
+    }, 
+    {
+      "nb_predictions": 1735, 
+      "avg_target": 254.25, 
+      "mae": 204.01, 
+      "primary_use": "Parking", 
+      "rmse": 1173.33
+    }, 
+    {
+      "nb_predictions": 18455, 
+      "avg_target": 343.34, 
+      "mae": 245.7, 
+      "primary_use": "Lodging/residential", 
+      "rmse": 984.94
+    }, 
+    {
+      "nb_predictions": 948, 
+      "avg_target": 359.7, 
+      "mae": 225.07, 
+      "primary_use": "Food sales and service", 
+      "rmse": 601.04
+    }, 
+    {
+      "nb_predictions": 1052, 
+      "avg_target": 433.82, 
+      "mae": 245.35, 
+      "primary_use": "Manufacturing/industrial", 
+      "rmse": 542.83
+    }, 
+    {
+      "nb_predictions": 496, 
+      "avg_target": 480.95, 
+      "mae": 294.27, 
+      "primary_use": "Utility", 
+      "rmse": 489.66
+    }, 
+    {
+      "nb_predictions": 1998, 
+      "avg_target": 152.95, 
+      "mae": 134.8, 
+      "primary_use": "Other", 
+      "rmse": 463.28
+    }, 
+    {
+      "nb_predictions": 906, 
+      "avg_target": 209.26, 
+      "mae": 186.3, 
+      "primary_use": "Retail", 
+      "rmse": 438.12
+    }, 
+    {
+      "nb_predictions": 634, 
+      "avg_target": 130.15, 
+      "mae": 95.83, 
+      "primary_use": "Technology/science", 
+      "rmse": 159.13
+    }, 
+    {
+      "nb_predictions": 952, 
+      "avg_target": 59.0, 
+      "mae": 28.75, 
+      "primary_use": "Warehouse/storage", 
+      "rmse": 45.96
+    }, 
+    {
+      "nb_predictions": 283, 
+      "avg_target": 3.88, 
+      "mae": 7.17, 
+      "primary_use": "Religious worship", 
+      "rmse": 9.74
+    }
+  ], 
+  "models": {
+    "RF": {
+      "train_s": 92.6, 
+      "mae": 394.76, 
+      "r2": 0.0592, 
+      "rmse": 2600.26
+    }, 
+    "LR": {
+      "train_s": 21.9, 
+      "mae": 447.83, 
+      "r2": 0.0362, 
+      "rmse": 2631.75
+    }, 
+    "GBT": {
+      "train_s": 232.7, 
+      "mae": 381.6, 
+      "r2": 0.139, 
+      "rmse": 2487.55
+    }
+  }, 
+  "n_train": 835017, 
+  "n_test": 169789, 
+  "sample_fraction": 0.05, 
+  "best_model": "GBT"
+}

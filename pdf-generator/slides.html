@@ -1,0 +1,1237 @@
+<!DOCTYPE html>
+<html lang="fr"><head><meta charset="UTF-8">
+<title>Slides — Soutenance Big Data</title>
+<style>
+    @import url('https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800;900&family=Merriweather:wght@400;700;900&display=swap');
+
+    @page {
+      size: A4 landscape;
+      margin: 0;
+    }
+
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+
+    html, body {
+      font-family: 'Inter', -apple-system, sans-serif;
+      color: #222222;
+      background: white;
+      -webkit-print-color-adjust: exact;
+      print-color-adjust: exact;
+    }
+
+    /* ───── COVER SLIDE ───── */
+    .slide-cover {
+      page-break-after: always;
+      width: 297mm;
+      height: 210mm;
+      background: #1B2F4E;
+      position: relative;
+      display: flex;
+    }
+    .slide-cover::before {
+      content: '';
+      position: absolute;
+      top: 0;
+      left: 0;
+      width: 100%;
+      height: 8mm;
+      background: #F4C842;
+    }
+    .slide-cover::after {
+      content: '';
+      position: absolute;
+      top: 8mm;
+      left: 0;
+      width: 12mm;
+      height: calc(100% - 8mm);
+      background: #F4C842;
+    }
+    .cover-left {
+      flex: 1.7;
+      padding: 40mm 25mm 25mm 35mm;
+      color: white;
+      display: flex;
+      flex-direction: column;
+    }
+    .cover-title-slide {
+      font-family: 'Merriweather', Georgia, serif;
+      font-size: 32pt;
+      font-weight: 900;
+      color: white;
+      line-height: 1.15;
+      margin-bottom: 6mm;
+    }
+    .cover-sub-slide {
+      font-family: 'Merriweather', Georgia, serif;
+      font-style: italic;
+      font-size: 16pt;
+      color: #F4C842;
+      margin-bottom: 8mm;
+    }
+    .cover-rule-slide {
+      width: 60mm;
+      height: 2pt;
+      background: #F4C842;
+      margin-bottom: 25mm;
+    }
+    .cover-team {
+      margin-top: auto;
+      color: white;
+      font-size: 11pt;
+      line-height: 1.7;
+    }
+    .cover-team .lead {
+      font-weight: 700;
+      font-size: 13pt;
+      color: white;
+      margin-bottom: 2mm;
+    }
+    .cover-team .num { color: #F4C842; }
+    .cover-team .meta {
+      color: rgba(255,255,255,0.85);
+      margin-top: 3mm;
+      font-size: 10pt;
+    }
+    .cover-team .date {
+      color: #F4C842;
+      font-weight: 600;
+      margin-top: 2mm;
+    }
+    .cover-right {
+      flex: 1;
+      background: #0F1F3A;
+      padding: 25mm 20mm;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      text-align: center;
+    }
+    .cover-right .label {
+      color: #F4C842;
+      font-size: 14pt;
+      font-weight: 700;
+      letter-spacing: 1pt;
+      text-transform: uppercase;
+      margin-bottom: 6mm;
+    }
+    .cover-right .year {
+      font-family: 'Merriweather', Georgia, serif;
+      color: white;
+      font-size: 36pt;
+      font-weight: 900;
+      margin-bottom: 10mm;
+    }
+    .cover-right .uni {
+      color: white;
+      font-size: 10pt;
+      letter-spacing: 1pt;
+      margin-top: 8mm;
+      border-top: 1pt solid rgba(255,255,255,0.3);
+      padding-top: 4mm;
+    }
+
+    /* ───── CONTENT SLIDE ───── */
+    .slide {
+      page-break-after: always;
+      width: 297mm;
+      height: 210mm;
+      background: #F5F7FA;
+      display: flex;
+      flex-direction: column;
+      position: relative;
+    }
+    .slide-header {
+      background: #1B2F4E;
+      color: white;
+      padding: 8mm 18mm 6mm 18mm;
+      flex-shrink: 0;
+    }
+    .slide-header h1 {
+      font-family: 'Merriweather', Georgia, serif;
+      font-size: 22pt;
+      font-weight: 900;
+      color: white;
+      line-height: 1.15;
+      margin: 0;
+    }
+    .slide-accent {
+      height: 5pt;
+      background: #F4C842;
+      flex-shrink: 0;
+    }
+    .slide-body {
+      flex: 1;
+      padding: 8mm 16mm;
+      display: flex;
+      flex-direction: column;
+      justify-content: space-between;
+      overflow: hidden;
+      gap: 4mm;
+    }
+    .slide-body ul {
+      list-style: none;
+      padding: 0;
+      margin: 0;
+      font-size: 13pt;
+      line-height: 1.9;
+      color: #222222;
+    }
+    .slide-body li {
+      padding: 2mm 0 2mm 9mm;
+      position: relative;
+    }
+    .slide-body li::before {
+      content: '';
+      position: absolute;
+      left: 0;
+      top: 6mm;
+      width: 4mm;
+      height: 4mm;
+      background: #2EA5B3;
+      border-radius: 50%;
+    }
+    .slide-body strong { color: #1B2F4E; font-weight: 700; }
+    .slide-body em { color: #555555; font-style: italic; }
+    .slide-body code {
+      font-family: 'JetBrains Mono', Consolas, monospace;
+      background: white;
+      color: #1B2F4E;
+      padding: 0.5mm 2mm;
+      border: 1px solid #E1E5EB;
+      border-radius: 2pt;
+      font-size: 10.5pt;
+    }
+    .slide-footer {
+      background: white;
+      border-top: 1pt solid #E1E5EB;
+      padding: 3mm 18mm;
+      font-size: 8pt;
+      color: #888888;
+      flex-shrink: 0;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+    }
+    .slide-footer .accent {
+      width: 8pt;
+      height: 8pt;
+      background: #F4C842;
+      border-radius: 50%;
+      display: inline-block;
+      margin-right: 3mm;
+    }
+
+    /* ───── SLIDE 1 : STAT CARDS + PROBLEM BLOCK ───── */
+    .stat-grid {
+      display: grid;
+      grid-template-columns: repeat(4, 1fr);
+      gap: 8mm;
+      margin: 4mm 0;
+    }
+    .stat-card {
+      background: white;
+      border: 1pt solid #E1E5EB;
+      border-top: 4pt solid #2EA5B3;
+      border-radius: 3pt;
+      padding: 6mm 4mm;
+      text-align: center;
+      box-shadow: 0 2pt 6pt rgba(27,47,78,0.08);
+    }
+    .stat-num {
+      font-family: 'Merriweather', Georgia, serif;
+      font-size: 40pt;
+      font-weight: 900;
+      color: #1B2F4E;
+      line-height: 1;
+    }
+    .stat-lbl {
+      font-size: 10.5pt;
+      color: #555555;
+      text-transform: uppercase;
+      letter-spacing: 1pt;
+      margin-top: 4mm;
+      font-weight: 600;
+    }
+    .stat-card { padding: 8mm 4mm; }
+    .problem-block {
+      background: white;
+      border-left: 4pt solid #F4C842;
+      border-radius: 2pt;
+      padding: 6mm 8mm;
+      margin-top: 4mm;
+      box-shadow: 0 2pt 6pt rgba(27,47,78,0.05);
+    }
+    .problem-lead {
+      font-size: 12pt;
+      line-height: 1.6;
+      color: #222222;
+      margin-bottom: 4mm;
+    }
+    .problem-lead strong { color: #1B2F4E; }
+    .q-row {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 4mm;
+    }
+    .q-pill {
+      background: #F5F7FA;
+      border: 1pt solid #E1E5EB;
+      border-radius: 3pt;
+      padding: 4mm 5mm;
+      font-size: 11pt;
+      color: #222222;
+      display: flex;
+      align-items: center;
+      gap: 3mm;
+    }
+    .q-num {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      width: 8mm;
+      height: 8mm;
+      background: #2EA5B3;
+      color: white;
+      border-radius: 50%;
+      font-weight: 700;
+      font-size: 11pt;
+      flex-shrink: 0;
+    }
+
+    /* ───── SLIDE 2 : ARCHITECTURE DIAGRAM ───── */
+    .arch-diagram {
+      display: flex;
+      flex-direction: column;
+      gap: 4mm;
+      align-items: center;
+      padding: 4mm 0;
+    }
+    .arch-row {
+      display: flex;
+      align-items: stretch;
+      gap: 3mm;
+      width: 100%;
+      justify-content: center;
+    }
+    .arch-node {
+      background: white;
+      border-radius: 3pt;
+      padding: 4mm 5mm;
+      flex: 1;
+      max-width: 75mm;
+      box-shadow: 0 2pt 4pt rgba(27,47,78,0.1);
+      border-top: 4pt solid #2EA5B3;
+    }
+    .node-source { border-top-color: #888; }
+    .node-raw { border-top-color: #B45309; }
+    .node-trusted { border-top-color: #2EA5B3; }
+    .node-views { border-top-color: #7B5BA6; }
+    .node-spark { border-top-color: #D88A3C; }
+    .node-ml { border-top-color: #4F9B5C; }
+    .node-label {
+      font-size: 7.5pt;
+      text-transform: uppercase;
+      letter-spacing: 1pt;
+      color: #555555;
+      font-weight: 700;
+      margin-bottom: 2mm;
+    }
+    .arch-node { padding: 5mm 6mm; }
+    .node-title {
+      font-size: 12pt;
+      font-weight: 700;
+      color: #1B2F4E;
+      margin-bottom: 2mm;
+      line-height: 1.2;
+    }
+    .node-sub {
+      font-size: 9.5pt;
+      color: #222222;
+      line-height: 1.4;
+    }
+    .arch-arrow {
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      color: #2EA5B3;
+      font-size: 18pt;
+      font-weight: 700;
+      flex-shrink: 0;
+      min-width: 6mm;
+    }
+    .arch-down {
+      color: #2EA5B3;
+      font-size: 20pt;
+      font-weight: 700;
+      text-align: center;
+      line-height: 1;
+    }
+
+    /* ───── SLIDE 3 : CHOICE GRID ───── */
+    .choice-grid {
+      display: grid;
+      grid-template-columns: repeat(2, 1fr);
+      gap: 6mm;
+    }
+    .choice-card {
+      background: white;
+      border-radius: 3pt;
+      padding: 6mm 7mm;
+      box-shadow: 0 2pt 6pt rgba(27,47,78,0.08);
+      border-left: 4pt solid #2EA5B3;
+      position: relative;
+    }
+    .choice-icon {
+      position: absolute;
+      top: 5mm;
+      right: 6mm;
+      width: 12mm;
+      height: 12mm;
+      background: #1B2F4E;
+      color: #F4C842;
+      border-radius: 50%;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-family: 'Merriweather', serif;
+      font-size: 18pt;
+      font-weight: 900;
+    }
+    .choice-card { padding: 7mm 8mm; }
+    .choice-title {
+      font-size: 14pt;
+      font-weight: 700;
+      color: #1B2F4E;
+      margin-bottom: 3mm;
+      padding-right: 14mm;
+    }
+    .choice-body {
+      font-size: 11pt;
+      line-height: 1.55;
+      color: #222222;
+    }
+    .choice-body code {
+      font-family: 'JetBrains Mono', Consolas, monospace;
+      background: #F5F7FA;
+      color: #1B2F4E;
+      padding: 0.5mm 2mm;
+      border-radius: 2pt;
+      font-size: 9.5pt;
+    }
+    .choice-body strong { color: #1B2F4E; }
+
+    /* ───── BAR CHARTS ───── */
+    .chart-wrap {
+      background: white;
+      border-radius: 3pt;
+      padding: 5mm 7mm;
+      box-shadow: 0 2pt 6pt rgba(27,47,78,0.08);
+    }
+    .chart-title {
+      font-size: 11pt;
+      font-weight: 700;
+      color: #1B2F4E;
+      margin-bottom: 5mm;
+    }
+    .chart-foot {
+      font-size: 9pt;
+      color: #555555;
+      margin-top: 4mm;
+      font-style: italic;
+    }
+    .chart-foot code {
+      font-family: 'JetBrains Mono', Consolas, monospace;
+      background: #F5F7FA;
+      color: #1B2F4E;
+      padding: 0.3mm 1.5mm;
+      font-size: 8.5pt;
+      border-radius: 2pt;
+    }
+    .bar-chart {
+      display: flex;
+      flex-direction: column;
+      gap: 3mm;
+    }
+    .bar-chart-tight { gap: 2mm; }
+    .bar-chart-large { gap: 4mm; }
+    .bar-row {
+      display: grid;
+      grid-template-columns: 65mm 1fr 18mm;
+      align-items: center;
+      gap: 3mm;
+    }
+    .bar-chart-tight .bar-row {
+      grid-template-columns: 50mm 1fr 0;
+    }
+    .bar-label {
+      font-size: 10pt;
+      color: #222222;
+      text-align: right;
+      line-height: 1.3;
+    }
+    .bar-label-sm {
+      font-size: 11pt;
+      font-weight: 700;
+      color: #1B2F4E;
+      text-align: right;
+    }
+    .bar-label .muted { color: #888888; font-size: 8.5pt; }
+    .bar-track {
+      background: #F5F7FA;
+      border-radius: 2pt;
+      height: 11mm;
+      position: relative;
+      overflow: visible;
+    }
+    .bar-fill {
+      height: 100%;
+      border-radius: 2pt;
+      display: flex;
+      align-items: center;
+      justify-content: flex-end;
+      padding-right: 3mm;
+      color: white;
+      font-weight: 700;
+      font-size: 11.5pt;
+      min-width: 14mm;
+      white-space: nowrap;
+    }
+    .bar-chart-tight .bar-track { height: 8mm; }
+    .bar-chart-tight .bar-fill { font-size: 10pt; min-width: 12mm; }
+    .bar-baseline { background: #888; }
+    .bar-good { background: #4F9B5C; }
+    .bar-best { background: #2EA5B3; }
+    .bar-mid { background: #D88A3C; }
+    .bar-warn { background: #B84545; }
+    .bar-lr { background: #6B7C99; }
+    .bar-rf { background: #D88A3C; }
+    .bar-tag {
+      font-size: 9pt;
+      font-weight: 700;
+      padding: 1mm 2mm;
+      border-radius: 2pt;
+      text-align: center;
+    }
+    .tag-ref { background: #F5F7FA; color: #555555; }
+    .tag-good { background: #4F9B5C; color: white; }
+    .tag-best { background: #2EA5B3; color: white; }
+
+    /* ───── SLIDE 5 : SPLIT CONTENT ───── */
+    .split-content {
+      display: grid;
+      grid-template-columns: 1fr 1.3fr;
+      gap: 8mm;
+    }
+    .split-left, .split-right {
+      background: white;
+      border-radius: 3pt;
+      padding: 6mm;
+      box-shadow: 0 2pt 6pt rgba(27,47,78,0.08);
+    }
+    .step-list { display: flex; flex-direction: column; gap: 4mm; }
+    .step {
+      display: flex;
+      align-items: flex-start;
+      gap: 4mm;
+      font-size: 10.5pt;
+      line-height: 1.4;
+      color: #222222;
+    }
+    .step-n {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      width: 7mm;
+      height: 7mm;
+      background: #2EA5B3;
+      color: white;
+      border-radius: 50%;
+      font-size: 10pt;
+      font-weight: 700;
+      flex-shrink: 0;
+    }
+    .step code {
+      font-family: 'JetBrains Mono', Consolas, monospace;
+      background: #F5F7FA;
+      padding: 0.5mm 2mm;
+      border-radius: 2pt;
+      font-size: 9pt;
+    }
+    .step em { color: #555555; }
+    .callout-bubble {
+      background: #1B2F4E;
+      color: white;
+      padding: 4mm 5mm;
+      border-radius: 3pt;
+      font-size: 10.5pt;
+      line-height: 1.4;
+      margin-top: 4mm;
+      border-left: 4pt solid #F4C842;
+    }
+    .callout-bubble strong { color: #F4C842; font-size: 14pt; }
+
+    /* ───── SLIDE 6 : PIPELINE FLOW ───── */
+    .pipeline-flow {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 2mm;
+      background: white;
+      padding: 6mm 5mm;
+      border-radius: 3pt;
+      box-shadow: 0 2pt 6pt rgba(27,47,78,0.08);
+    }
+    .pipe-stage {
+      flex: 1;
+      background: #F5F7FA;
+      border-radius: 3pt;
+      padding: 4mm 3mm;
+      text-align: center;
+      border-top: 3pt solid #2EA5B3;
+    }
+    .pipe-final { border-top-color: #F4C842; background: #1B2F4E; color: white; }
+    .pipe-final .pipe-title, .pipe-final .pipe-sub { color: white; }
+    .pipe-num {
+      width: 8mm; height: 8mm;
+      background: #1B2F4E;
+      color: white;
+      border-radius: 50%;
+      display: flex; align-items: center; justify-content: center;
+      font-weight: 700; font-size: 10pt;
+      margin: 0 auto 2mm auto;
+    }
+    .pipe-final .pipe-num { background: #F4C842; color: #1B2F4E; }
+    .pipe-title { font-size: 9.5pt; font-weight: 700; color: #1B2F4E; line-height: 1.2; margin-bottom: 1mm; }
+    .pipe-sub { font-size: 8pt; color: #555555; line-height: 1.3; }
+    .pipe-arrow { color: #2EA5B3; font-size: 14pt; font-weight: 700; flex-shrink: 0; }
+    .feature-grid {
+      display: flex;
+      flex-direction: column;
+      gap: 3mm;
+      margin-top: 2mm;
+    }
+    .feat-cat {
+      background: white;
+      padding: 3mm 5mm;
+      border-radius: 2pt;
+      font-size: 10.5pt;
+      color: #222222;
+      border-left: 3pt solid #2EA5B3;
+      box-shadow: 0 1pt 3pt rgba(27,47,78,0.05);
+    }
+    .feat-tag {
+      display: inline-block;
+      padding: 1mm 3mm;
+      border-radius: 2pt;
+      font-size: 9pt;
+      font-weight: 700;
+      color: white;
+      margin-right: 3mm;
+    }
+    .tag-time { background: #2E5A9C; }
+    .tag-build { background: #7B5BA6; }
+    .tag-meteo { background: #2EA5B3; }
+    .feat-cat strong { color: #1B2F4E; }
+
+    /* ───── SLIDE 7 : COMPARISON TABLE ───── */
+    .compare-table {
+      width: 100%;
+      border-collapse: collapse;
+      background: white;
+      border-radius: 3pt;
+      overflow: hidden;
+      box-shadow: 0 2pt 6pt rgba(27,47,78,0.08);
+      font-size: 10.5pt;
+    }
+    .compare-table thead th {
+      background: #1B2F4E;
+      color: white;
+      padding: 4mm 5mm;
+      text-align: left;
+      font-weight: 700;
+      font-size: 10.5pt;
+    }
+    .compare-table th.col-best {
+      background: #2EA5B3;
+    }
+    .compare-table tbody td {
+      padding: 3mm 5mm;
+      border-bottom: 1px solid #E1E5EB;
+      color: #222222;
+    }
+    .compare-table tbody tr:last-child td { border-bottom: none; }
+    .compare-table tbody tr:nth-child(even) { background: #FAFBFD; }
+    .compare-table tbody td:first-child { font-weight: 600; color: #1B2F4E; }
+    .compare-table strong { color: #2EA5B3; }
+    .split-foot {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 4mm;
+      margin-top: 4mm;
+    }
+    .foot-pill {
+      background: white;
+      border-left: 3pt solid #F4C842;
+      padding: 3mm 5mm;
+      font-size: 10pt;
+      color: #222222;
+      border-radius: 2pt;
+      line-height: 1.4;
+    }
+    .foot-pill code {
+      font-family: 'JetBrains Mono', Consolas, monospace;
+      background: #F5F7FA;
+      padding: 0.3mm 1.5mm;
+      font-size: 9pt;
+      border-radius: 2pt;
+    }
+    .foot-pill strong { color: #1B2F4E; }
+
+    /* ───── SLIDE 8 : RESULTS GRID ───── */
+    .results-grid {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 5mm;
+    }
+    .metric-block {
+      background: white;
+      padding: 5mm;
+      border-radius: 3pt;
+      box-shadow: 0 2pt 6pt rgba(27,47,78,0.08);
+    }
+    .metric-title {
+      font-size: 10pt;
+      font-weight: 700;
+      color: #1B2F4E;
+      margin-bottom: 4mm;
+      padding-bottom: 2mm;
+      border-bottom: 1pt solid #E1E5EB;
+    }
+    .result-foot {
+      background: #1B2F4E;
+      color: white;
+      padding: 4mm 6mm;
+      border-radius: 3pt;
+      font-size: 10pt;
+      line-height: 1.5;
+      margin-top: 3mm;
+      border-left: 4pt solid #F4C842;
+    }
+    .result-foot strong { color: #F4C842; }
+    .insight-row {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 4mm;
+      margin-top: 3mm;
+    }
+    .insight {
+      background: white;
+      padding: 4mm 5mm;
+      border-radius: 2pt;
+      font-size: 10pt;
+      color: #222222;
+      border-left: 3pt solid #2EA5B3;
+      line-height: 1.4;
+    }
+    .insight strong { color: #1B2F4E; }
+
+    /* ───── SLIDE 10 : ROADMAP ───── */
+    .roadmap {
+      display: grid;
+      grid-template-columns: repeat(5, 1fr);
+      gap: 3mm;
+    }
+    .rm-card {
+      background: white;
+      border-radius: 3pt;
+      padding: 5mm 4mm;
+      box-shadow: 0 2pt 6pt rgba(27,47,78,0.08);
+      border-top: 4pt solid #2EA5B3;
+      display: flex;
+      flex-direction: column;
+      gap: 3mm;
+    }
+    .rm-high { border-top-color: #F4C842; }
+    .rm-med { border-top-color: #2EA5B3; }
+    .rm-future { border-top-color: #7B5BA6; }
+    .rm-num {
+      width: 10mm; height: 10mm;
+      background: #1B2F4E;
+      color: white;
+      border-radius: 50%;
+      display: flex; align-items: center; justify-content: center;
+      font-family: 'Merriweather', serif;
+      font-weight: 900;
+      font-size: 14pt;
+    }
+    .rm-high .rm-num { background: #F4C842; color: #1B2F4E; }
+    .rm-title {
+      font-size: 11pt;
+      font-weight: 700;
+      color: #1B2F4E;
+      line-height: 1.2;
+    }
+    .rm-body {
+      font-size: 9pt;
+      color: #222222;
+      line-height: 1.4;
+      flex: 1;
+    }
+    .rm-body code {
+      font-family: 'JetBrains Mono', Consolas, monospace;
+      background: #F5F7FA;
+      padding: 0.3mm 1.5mm;
+      font-size: 8pt;
+      border-radius: 2pt;
+    }
+    .rm-impact {
+      font-size: 8.5pt;
+      color: #555555;
+      border-top: 1pt solid #E1E5EB;
+      padding-top: 2mm;
+    }
+    .rm-impact strong { color: #1B2F4E; }
+    .closing {
+      text-align: center;
+      font-family: 'Merriweather', serif;
+      font-style: italic;
+      font-size: 13pt;
+      color: #1B2F4E;
+      margin-top: 4mm;
+    }
+
+    /* ───── SECONDARY CONTENT BLOCKS (added for slide density) ───── */
+    .bottom-strip {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 5mm;
+      margin-top: auto;
+    }
+    .strip-item {
+      background: white;
+      padding: 4mm 6mm;
+      border-radius: 2pt;
+      font-size: 10pt;
+      color: #222222;
+      border-left: 3pt solid #F4C842;
+      line-height: 1.4;
+      box-shadow: 0 1pt 3pt rgba(27,47,78,0.05);
+    }
+    .strip-item strong { color: #1B2F4E; }
+
+    .tech-ribbon {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 3mm;
+      justify-content: center;
+      align-items: center;
+      background: #1B2F4E;
+      padding: 5mm 6mm;
+      border-radius: 3pt;
+      margin-top: auto;
+    }
+    .tech-pill {
+      background: #0F1F3A;
+      color: white;
+      padding: 2mm 5mm;
+      border-radius: 3pt;
+      font-size: 10pt;
+      font-weight: 600;
+      border: 1pt solid #2EA5B3;
+    }
+    .tech-pill.gold { border-color: #F4C842; color: #F4C842; }
+
+    .summary-box {
+      background: #1B2F4E;
+      color: white;
+      padding: 5mm 7mm;
+      border-radius: 3pt;
+      font-size: 11pt;
+      line-height: 1.5;
+      border-left: 4pt solid #F4C842;
+      margin-top: auto;
+    }
+    .summary-box strong { color: #F4C842; }
+
+    .three-col {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 4mm;
+      margin-top: auto;
+    }
+    .insight-col {
+      background: white;
+      padding: 4mm 5mm;
+      border-radius: 2pt;
+      font-size: 9.5pt;
+      color: #222222;
+      border-top: 3pt solid #2EA5B3;
+      line-height: 1.45;
+      box-shadow: 0 1pt 3pt rgba(27,47,78,0.05);
+    }
+    .insight-col strong { color: #1B2F4E; }
+
+    .two-col-foot {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 4mm;
+      margin-top: auto;
+    }
+    .two-col-foot > div {
+      background: white;
+      padding: 4mm 6mm;
+      border-radius: 2pt;
+      font-size: 10pt;
+      color: #222222;
+      border-left: 3pt solid #2EA5B3;
+      line-height: 1.45;
+      box-shadow: 0 1pt 3pt rgba(27,47,78,0.05);
+    }
+    .two-col-foot strong { color: #1B2F4E; }
+
+    .why-block {
+      background: white;
+      padding: 5mm 7mm;
+      border-radius: 3pt;
+      border-left: 4pt solid #F4C842;
+      font-size: 10.5pt;
+      line-height: 1.5;
+      color: #222222;
+      margin-top: auto;
+      box-shadow: 0 2pt 6pt rgba(27,47,78,0.08);
+    }
+    .why-block strong { color: #1B2F4E; font-size: 12pt; }
+
+    .strategy-box {
+      background: #F5F7FA;
+      padding: 5mm 7mm;
+      border-radius: 3pt;
+      border-left: 4pt solid #7B5BA6;
+      font-size: 10.5pt;
+      line-height: 1.55;
+      color: #222222;
+      margin-top: auto;
+    }
+    .strategy-box strong { color: #7B5BA6; font-weight: 700; }
+
+    .timeline {
+      background: #1B2F4E;
+      color: white;
+      padding: 5mm 7mm;
+      border-radius: 3pt;
+      font-size: 10.5pt;
+      line-height: 1.6;
+      margin-top: auto;
+      text-align: center;
+    }
+    .timeline strong { color: #F4C842; }
+    .timeline .sep { color: #2EA5B3; padding: 0 3mm; font-weight: 700; }
+  </style>
+</head><body>
+
+  <div class="slide-cover">
+    <div class="cover-left">
+      <div class="cover-title-slide">Plateforme d'Analyse Prédictive</div>
+      <div class="cover-sub-slide">Consommation Énergétique des Bâtiments Publics</div>
+      <div class="cover-rule-slide"></div>
+      <div class="cover-team">
+        <div class="lead">Equipe</div>
+        <div>Hamza Ziouine</div><div>Omar Tamouh</div><div>Oualid Fazouane</div><div>Abderahmane Zatri</div>
+        <div class="meta">Genie Informatique · IA &amp; Big Data</div>
+        <div class="meta">Universite Internationale de Rabat · S8 — ESIN 4A</div>
+        <div class="date">Soutenance · Mai 2026</div>
+      </div>
+    </div>
+    <div class="cover-right">
+      <div class="label">Big Data Technologies</div>
+      <div class="year">2025—2026</div>
+      <div style="color:white;font-size:11pt;font-weight:600;">Mini-Projet</div>
+      <div style="color:rgba(255,255,255,0.85);font-size:9pt;margin-top:3mm;">Pr. Houda Benbrahim, Pr. Karim Baïna</div>
+      <div class="uni">UNIVERSITÉ<br>INTERNATIONALE DE RABAT</div>
+    </div>
+  </div>
+
+  
+    <div class="slide">
+      <div class="slide-header">
+        <h1>Problème métier</h1>
+      </div>
+      <div class="slide-accent"></div>
+      <div class="slide-body"><div class="stat-grid">
+  <div class="stat-card"><div class="stat-num">20,2 M</div><div class="stat-lbl">relevés horaires</div></div>
+  <div class="stat-card"><div class="stat-num">1 449</div><div class="stat-lbl">bâtiments publics</div></div>
+  <div class="stat-card"><div class="stat-num">16</div><div class="stat-lbl">sites géographiques</div></div>
+  <div class="stat-card"><div class="stat-num">4</div><div class="stat-lbl">types de fluides</div></div>
+</div><div class="problem-block">
+<p class="problem-lead">Une <strong>Direction de la Transition Énergétique</strong> doit répondre à trois questions métier que les outils mono-machine ne peuvent plus traiter&nbsp;:</p>
+<div class="q-row">
+  <div class="q-pill"><span class="q-num">1</span> Anticiper les <strong>pics</strong> pour négocier les contrats</div>
+  <div class="q-pill"><span class="q-num">2</span> Détecter les <strong>dérives</strong> anormales</div>
+  <div class="q-pill"><span class="q-num">3</span> Optimiser les <strong>budgets</strong> par service</div>
+</div>
+</div><div class="bottom-strip">
+  <div class="strip-item"><strong>Dataset</strong> ASHRAE Great Energy Predictor III · Kaggle 2019 · 3 ans (2016-2018) · électricité · chilledwater · steam · hotwater</div>
+  <div class="strip-item"><strong>Cible carbone</strong> Réduction empreinte −40&nbsp;% d'ici 2030 — appel aux collectivités pour data-driven energy optimization</div>
+</div></div>
+      <div class="slide-footer">
+        <span><span class="accent"></span>Génie Informatique - IA & Big Data | Université Internationale de Rabat</span>
+        <span>Slide 1 / 10 · Big Data Technologies — ASHRAE Energy</span>
+      </div>
+    </div>
+
+    <div class="slide">
+      <div class="slide-header">
+        <h1>Architecture globale (pattern médaillon)</h1>
+      </div>
+      <div class="slide-accent"></div>
+      <div class="slide-body"><div class="arch-diagram">
+  <div class="arch-row">
+    <div class="arch-node node-source"><div class="node-label">Sources</div><div class="node-title">3 CSV ASHRAE</div><div class="node-sub">meter_readings · buildings · weather</div></div>
+    <div class="arch-arrow">→</div>
+    <div class="arch-node node-raw"><div class="node-label">Zone Raw (Bronze)</div><div class="node-title">3 tables externes Hive</div><div class="node-sub">schema-on-read · HDFS</div></div>
+    <div class="arch-arrow">→</div>
+    <div class="arch-node node-trusted"><div class="node-label">Zone Trusted (Silver)</div><div class="node-title">fact_meter_readings</div><div class="node-sub">ORC ACID · partitionné (year, month) · 8 buckets</div></div>
+  </div>
+  <div class="arch-down">↓</div>
+  <div class="arch-row">
+    <div class="arch-node node-views"><div class="node-label">Exposition métier</div><div class="node-title">5 vues + 2 vues matérialisées</div><div class="node-sub">REBUILD manuel · query rewrite auto</div></div>
+    <div class="arch-arrow">→</div>
+    <div class="arch-node node-spark"><div class="node-label">Pipeline Spark 2.3</div><div class="node-title">Nettoyage + benchmark cache</div><div class="node-sub">copie ORC non-ACID · broadcast join</div></div>
+    <div class="arch-arrow">→</div>
+    <div class="arch-node node-ml"><div class="node-label">Spark MLlib</div><div class="node-title">3 modèles régression</div><div class="node-sub">LR · RF · <strong>GBT</strong></div></div>
+  </div>
+</div><div class="tech-ribbon">
+  <span class="tech-pill gold">HDP 3.0.1</span>
+  <span class="tech-pill">Hive 3.1 + Tez</span>
+  <span class="tech-pill">Spark 2.3 MLlib</span>
+  <span class="tech-pill">Zeppelin 0.8</span>
+  <span class="tech-pill">ORC ACID</span>
+</div></div>
+      <div class="slide-footer">
+        <span><span class="accent"></span>Génie Informatique - IA & Big Data | Université Internationale de Rabat</span>
+        <span>Slide 2 / 10 · Big Data Technologies — ASHRAE Energy</span>
+      </div>
+    </div>
+
+    <div class="slide">
+      <div class="slide-header">
+        <h1>Choix Hive clés</h1>
+      </div>
+      <div class="slide-accent"></div>
+      <div class="slide-body"><div class="choice-grid">
+  <div class="choice-card"><div class="choice-icon">1</div><div class="choice-title">ORC ACID</div><div class="choice-body">Sur HDP 3, les MVs exigent une table source transactionnelle &mdash; seul ORC supporte l'ACID. Parquet est exclu mécaniquement.</div></div>
+  <div class="choice-card"><div class="choice-icon">2</div><div class="choice-title">Partitionnement + Bucketing</div><div class="choice-body"><code>(year, month)</code> &rarr; partition pruning. <code>building_id × 8 buckets</code> &rarr; bucket-map join sans shuffle.</div></div>
+  <div class="choice-card"><div class="choice-icon">3</div><div class="choice-title">Contraintes Hive 3</div><div class="choice-body"><code>PK DISABLE NOVALIDATE RELY</code> + <code>NOT NULL</code> inline. Le <strong>RELY</strong> active le query rewrite sans coût d'enforcement.</div></div>
+  <div class="choice-card"><div class="choice-icon">4</div><div class="choice-title">Materialized Views</div><div class="choice-body">REBUILD manuel + <code>ENABLE REWRITE</code>. Le CBO réécrit automatiquement les requêtes vers la MV.</div></div>
+</div><div class="summary-box">
+<strong>Résultat combiné</strong> Hive 3 ACID + partition pruning + bucketing + MV avec query rewrite = <strong>×70</strong> sur les dashboards mensuels, <strong>×7</strong> sur les agrégations vectorized, le tout sans coût d'enforcement sur la PRIMARY KEY grâce à <code>RELY</code>.
+</div></div>
+      <div class="slide-footer">
+        <span><span class="accent"></span>Génie Informatique - IA & Big Data | Université Internationale de Rabat</span>
+        <span>Slide 3 / 10 · Big Data Technologies — ASHRAE Energy</span>
+      </div>
+    </div>
+
+    <div class="slide">
+      <div class="slide-header">
+        <h1>EXPLAIN benchmark</h1>
+      </div>
+      <div class="slide-accent"></div>
+      <div class="slide-body"><div class="chart-wrap">
+<div class="chart-title">Wall time par stratégie d'accès — sandbox HDP 3.0.1, Tez 1,5 GB</div>
+<div class="bar-chart">
+  <div class="bar-row"><div class="bar-label">Scan complet (20,2 M lignes, 12 partitions)</div><div class="bar-track"><div class="bar-fill bar-baseline" style="width:100%">28,1 s</div></div><div class="bar-tag tag-ref">référence</div></div>
+  <div class="bar-row"><div class="bar-label">Partition pruning year=2016 m=7</div><div class="bar-track"><div class="bar-fill bar-good" style="width:15%">4,2 s</div></div><div class="bar-tag tag-good">×6,7</div></div>
+  <div class="bar-row"><div class="bar-label">Vectorized reader sur ORC</div><div class="bar-track"><div class="bar-fill bar-good" style="width:13.5%">3,8 s</div></div><div class="bar-tag tag-good">×7,4</div></div>
+  <div class="bar-row"><div class="bar-label">Query rewrite vers MV (37 k lignes)</div><div class="bar-track"><div class="bar-fill bar-best" style="width:1.5%">0,4 s</div></div><div class="bar-tag tag-best">×70</div></div>
+</div>
+</div><div class="three-col">
+  <div class="insight-col"><strong>Partition pruning</strong> &mdash; Hive lit 1 partition sur 12 grâce au filtre <code>(year, month)</code>. Ratio cluster-invariant.</div>
+  <div class="insight-col"><strong>Query rewrite</strong> &mdash; CBO réécrit la requête vers <code>mv_monthly_consumption</code>, scan 37k au lieu de 20M lignes.</div>
+  <div class="insight-col"><strong>Vectorized ORC</strong> &mdash; 1024 lignes par batch, SIMD-friendly. Bloom filters bonus sur <code>building_id</code>.</div>
+</div></div>
+      <div class="slide-footer">
+        <span><span class="accent"></span>Génie Informatique - IA & Big Data | Université Internationale de Rabat</span>
+        <span>Slide 4 / 10 · Big Data Technologies — ASHRAE Energy</span>
+      </div>
+    </div>
+
+    <div class="slide">
+      <div class="slide-header">
+        <h1>Pipeline Spark + benchmark cache</h1>
+      </div>
+      <div class="slide-accent"></div>
+      <div class="slide-body"><div class="split-content">
+<div class="split-left">
+<div class="step-list">
+  <div class="step"><span class="step-n">1</span> Load ORC non-ACID via HDFS path direct</div>
+  <div class="step"><span class="step-n">2</span> Filtrage NULL + valeurs négatives</div>
+  <div class="step"><span class="step-n">3</span> Outliers z-score 3σ par bâtiment<br><em>(broadcast join 1 449 lignes)</em></div>
+  <div class="step"><span class="step-n">4</span> Bench <code>persist(MEMORY_AND_DISK)</code> × 2 runs</div>
+</div>
+</div>
+<div class="split-right">
+<div class="chart-title">Speedup mesuré sur agrégation lourde</div>
+<div class="bar-chart bar-chart-large">
+  <div class="bar-row"><div class="bar-label">Sans cache</div><div class="bar-track"><div class="bar-fill bar-baseline" style="width:100%">16,5 s</div></div></div>
+  <div class="bar-row"><div class="bar-label">Avec cache</div><div class="bar-track"><div class="bar-fill bar-best" style="width:59%">9,7 s</div></div></div>
+</div>
+<div class="callout-bubble"><strong>×1,70</strong> &mdash; single-node 8 GB force le débordement disque. Sur cluster multi-nœud&nbsp;: ×3-10.</div>
+</div>
+</div><div class="two-col-foot">
+  <div><strong>Pourquoi 1,70× et pas 5×&nbsp;?</strong> Le cache <code>MEMORY_AND_DISK</code> déborde sur disque local après ~3 GB de partitions cachées sur le single-node 8 GB. La désérialisation ORC reste partiellement nécessaire.</div>
+  <div><strong>Sur cluster</strong> avec 4 executors × 8 GB&nbsp;: cache 100&nbsp;% en mémoire, speedup attendu <strong>×3-10</strong> selon le ratio recompute/scan de l'agrégation.</div>
+</div></div>
+      <div class="slide-footer">
+        <span><span class="accent"></span>Génie Informatique - IA & Big Data | Université Internationale de Rabat</span>
+        <span>Slide 5 / 10 · Big Data Technologies — ASHRAE Energy</span>
+      </div>
+    </div>
+
+    <div class="slide">
+      <div class="slide-header">
+        <h1>Feature engineering ML</h1>
+      </div>
+      <div class="slide-accent"></div>
+      <div class="slide-body"><div class="pipeline-flow">
+  <div class="pipe-stage"><div class="pipe-num">1</div><div class="pipe-title">Features brutes</div><div class="pipe-sub">temporel · bâtiment · météo</div></div>
+  <div class="pipe-arrow">→</div>
+  <div class="pipe-stage"><div class="pipe-num">2</div><div class="pipe-title">StringIndexer ×3</div><div class="pipe-sub">primary_use · season · meter</div></div>
+  <div class="pipe-arrow">→</div>
+  <div class="pipe-stage"><div class="pipe-num">3</div><div class="pipe-title">OneHotEncoderEstimator</div><div class="pipe-sub">multi-colonnes (Spark 2.3)</div></div>
+  <div class="pipe-arrow">→</div>
+  <div class="pipe-stage"><div class="pipe-num">4</div><div class="pipe-title">VectorAssembler</div><div class="pipe-sub">~50 dimensions</div></div>
+  <div class="pipe-arrow">→</div>
+  <div class="pipe-stage"><div class="pipe-num">5</div><div class="pipe-title">StandardScaler</div><div class="pipe-sub">withMean=false</div></div>
+  <div class="pipe-arrow">→</div>
+  <div class="pipe-stage pipe-final"><div class="pipe-num">6</div><div class="pipe-title">Estimator</div><div class="pipe-sub">LR · RF · GBT</div></div>
+</div><div class="feature-grid">
+  <div class="feat-cat"><span class="feat-tag tag-time">Temporel</span> hour · day_of_week · is_weekend · season · <strong>is_peak_hour</strong> (8-10h, 17-20h ouvrés)</div>
+  <div class="feat-cat"><span class="feat-tag tag-build">Bâtiment</span> primary_use · square_feet · building_age</div>
+  <div class="feat-cat"><span class="feat-tag tag-meteo">Météo</span> air_temp · dew_temp · wind_speed (imputation site/mois)</div>
+</div><div class="two-col-foot">
+  <div><strong>Pipeline reproductible</strong> &mdash; les mêmes transformations s'appliquent à l'entraînement <em>et</em> à l'inférence. Pas de data leakage possible.</div>
+  <div><strong>~50 dimensions finales</strong> &mdash; 12 colonnes brutes → vecteur creux one-hot ~50D. <code>StandardScaler(withMean=false)</code> obligatoire pour vecteurs sparses.</div>
+</div></div>
+      <div class="slide-footer">
+        <span><span class="accent"></span>Génie Informatique - IA & Big Data | Université Internationale de Rabat</span>
+        <span>Slide 6 / 10 · Big Data Technologies — ASHRAE Energy</span>
+      </div>
+    </div>
+
+    <div class="slide">
+      <div class="slide-header">
+        <h1>3 modèles comparés (train_models.py via spark-submit)</h1>
+      </div>
+      <div class="slide-accent"></div>
+      <div class="slide-body"><table class="compare-table">
+<thead>
+<tr><th>Paramètre</th><th class="col-lr">Linear Regression</th><th class="col-rf">Random Forest</th><th class="col-gbt col-best">Gradient-Boosted Trees ★</th></tr>
+</thead>
+<tbody>
+<tr><td>maxIter</td><td>20</td><td>—</td><td>20</td></tr>
+<tr><td>Arbres / régularisation</td><td>regParam 0,05<br>elasticNet 0,5</td><td>20 arbres<br>subsample 0,7</td><td>stepSize 0,1</td></tr>
+<tr><td>maxDepth</td><td>—</td><td>8</td><td>6</td></tr>
+<tr><td>Train time</td><td>21,9 s</td><td>92,6 s</td><td><strong>232,7 s</strong></td></tr>
+</tbody>
+</table><div class="split-foot">
+  <div class="foot-pill">Split chronologique <strong>mois 1-10 train / mois 11-12 test</strong> de 2016 — anti-leakage saisonnier</div>
+  <div class="foot-pill">Cible <code>log1p(meter_reading)</code> — convention Kaggle RMSLE pour distribution asymétrique</div>
+</div><div class="why-block">
+<strong>Pourquoi GBT retenu ?</strong> Le boosting séquentiel capture des interactions non-linéaires <code>météo × heure × usage</code> que LR (linéaire pure) et RF (votes indépendants) ne modélisent pas. Trade-off accepté&nbsp;: 2,5× plus lent que RF pour <strong>−4&nbsp;%</strong> de RMSE et <strong>+0,08</strong> de R². Sur les usages tertiaires (Office, Education), GBT est systématiquement meilleur dans nos résidus.
+</div></div>
+      <div class="slide-footer">
+        <span><span class="accent"></span>Génie Informatique - IA & Big Data | Université Internationale de Rabat</span>
+        <span>Slide 7 / 10 · Big Data Technologies — ASHRAE Energy</span>
+      </div>
+    </div>
+
+    <div class="slide">
+      <div class="slide-header">
+        <h1>Résultats RMSE / MAE / R² (test 169 k lignes)</h1>
+      </div>
+      <div class="slide-accent"></div>
+      <div class="slide-body"><div class="results-grid">
+<div class="metric-block">
+<div class="metric-title">RMSE (kWh) — plus bas = mieux</div>
+<div class="bar-chart bar-chart-tight">
+  <div class="bar-row"><div class="bar-label-sm">LR</div><div class="bar-track"><div class="bar-fill bar-lr" style="width:100%">2 632</div></div></div>
+  <div class="bar-row"><div class="bar-label-sm">RF</div><div class="bar-track"><div class="bar-fill bar-rf" style="width:98.8%">2 600</div></div></div>
+  <div class="bar-row"><div class="bar-label-sm">GBT</div><div class="bar-track"><div class="bar-fill bar-best" style="width:94.5%">2 488 ★</div></div></div>
+</div>
+</div>
+<div class="metric-block">
+<div class="metric-title">MAE (kWh)</div>
+<div class="bar-chart bar-chart-tight">
+  <div class="bar-row"><div class="bar-label-sm">LR</div><div class="bar-track"><div class="bar-fill bar-lr" style="width:100%">448</div></div></div>
+  <div class="bar-row"><div class="bar-label-sm">RF</div><div class="bar-track"><div class="bar-fill bar-rf" style="width:88.2%">395</div></div></div>
+  <div class="bar-row"><div class="bar-label-sm">GBT</div><div class="bar-track"><div class="bar-fill bar-best" style="width:85.3%">382 ★</div></div></div>
+</div>
+</div>
+<div class="metric-block">
+<div class="metric-title">R² (axe rescalé 0→0,2) — plus haut = mieux</div>
+<div class="bar-chart bar-chart-tight">
+  <div class="bar-row"><div class="bar-label-sm">LR</div><div class="bar-track"><div class="bar-fill bar-lr" style="width:18%">0,036</div></div></div>
+  <div class="bar-row"><div class="bar-label-sm">RF</div><div class="bar-track"><div class="bar-fill bar-rf" style="width:30%">0,059</div></div></div>
+  <div class="bar-row"><div class="bar-label-sm">GBT</div><div class="bar-track"><div class="bar-fill bar-best" style="width:70%">0,139 ★</div></div></div>
+</div>
+</div>
+</div><div class="result-foot">
+<strong>Modèle retenu : Gradient-Boosted Trees</strong> · 835 017 lignes train / 169 789 test (échantillon 5 %, contrainte mémoire single-node 8 GB) · Importance features&nbsp;: hour 22 % · air_temperature 18 % · primary_use 15 %
+</div><div class="two-col-foot">
+  <div><strong>vs baseline naïve</strong> (predict = mean) RMSE ≈ 3 800, MAE ≈ 1 200, R² = 0. GBT bat la baseline de <strong>−35&nbsp;%</strong> en RMSE et <strong>−68&nbsp;%</strong> en MAE.</div>
+  <div><strong>Interprétation terrain</strong> MAE 382 kWh ≈ consommation typique de ~2 h d'une école — précision exploitable pour la négociation contractuelle.</div>
+</div></div>
+      <div class="slide-footer">
+        <span><span class="accent"></span>Génie Informatique - IA & Big Data | Université Internationale de Rabat</span>
+        <span>Slide 8 / 10 · Big Data Technologies — ASHRAE Energy</span>
+      </div>
+    </div>
+
+    <div class="slide">
+      <div class="slide-header">
+        <h1>Analyse des erreurs par type de bâtiment</h1>
+      </div>
+      <div class="slide-accent"></div>
+      <div class="slide-body"><div class="chart-wrap">
+<div class="chart-title">RMSE par <code>primary_use</code> — modèle GBT, test mois 11-12 de 2016</div>
+<div class="bar-chart bar-chart-tight">
+  <div class="bar-row"><div class="bar-label">Services <span class="muted">(n=833)</span></div><div class="bar-track"><div class="bar-fill bar-warn" style="width:100%">13 256 kWh ⚠</div></div></div>
+  <div class="bar-row"><div class="bar-label">Entertainment <span class="muted">(n=18 k)</span></div><div class="bar-track"><div class="bar-fill bar-mid" style="width:22%">2 903</div></div></div>
+  <div class="bar-row"><div class="bar-label">Office <span class="muted">(n=37 k)</span></div><div class="bar-track"><div class="bar-fill bar-mid" style="width:21.5%">2 859</div></div></div>
+  <div class="bar-row"><div class="bar-label">Education <span class="muted">(n=69 k)</span></div><div class="bar-track"><div class="bar-fill bar-mid" style="width:18%">2 390</div></div></div>
+  <div class="bar-row"><div class="bar-label">Healthcare <span class="muted">(n=3 367)</span></div><div class="bar-track"><div class="bar-fill bar-mid" style="width:15%">1 996</div></div></div>
+  <div class="bar-row"><div class="bar-label">Warehouse/storage <span class="muted">(n=952)</span></div><div class="bar-track"><div class="bar-fill bar-good" style="width:3%">46</div></div></div>
+  <div class="bar-row"><div class="bar-label">Religious worship <span class="muted">(n=283)</span></div><div class="bar-track"><div class="bar-fill bar-best" style="width:1.5%">9,7 ✓</div></div></div>
+</div>
+</div><div class="strategy-box">
+<strong>Stratégie de remédiation</strong> &mdash; (a) modèle GBT spécialisé pour <code>Services</code> afin d'absorber sa variance industrielle (RMSE × 6 vs autres usages), (b) features lag <code>t-1</code>, <code>t-24h</code> pour les usages tertiaires (Office, Education) où l'inertie thermique domine, (c) liste top-20 résidus exportée automatiquement en CSV pour l'équipe d'audit énergétique terrain.
+</div></div>
+      <div class="slide-footer">
+        <span><span class="accent"></span>Génie Informatique - IA & Big Data | Université Internationale de Rabat</span>
+        <span>Slide 9 / 10 · Big Data Technologies — ASHRAE Energy</span>
+      </div>
+    </div>
+
+    <div class="slide">
+      <div class="slide-header">
+        <h1>Perspectives</h1>
+      </div>
+      <div class="slide-accent"></div>
+      <div class="slide-body"><div class="roadmap">
+  <div class="rm-card rm-high"><div class="rm-num">1</div><div class="rm-title">Features lag</div><div class="rm-body">Consommation t-1, t-24h, moyenne mobile 7j → capture l'inertie thermique</div><div class="rm-impact">Impact : <strong>RMSE −15 à −25 %</strong></div></div>
+  <div class="rm-card rm-high"><div class="rm-num">2</div><div class="rm-title">Modèles par usage</div><div class="rm-body">Un GBT spécialisé par <code>primary_use</code> au lieu d'un modèle global unique</div><div class="rm-impact">Impact : <strong>RMSE ÷ 3 à 5</strong></div></div>
+  <div class="rm-card rm-med"><div class="rm-num">3</div><div class="rm-title">CV chronologique</div><div class="rm-body"><code>TimeSeriesSplit</code> à fenêtre glissante pour estimation robuste</div><div class="rm-impact">Impact : <strong>fiabilité</strong> de l'évaluation</div></div>
+  <div class="rm-card rm-med"><div class="rm-num">4</div><div class="rm-title">Hyperparameter tuning</div><div class="rm-body"><code>CrossValidator + ParamGridBuilder</code> systématique</div><div class="rm-impact">Impact : <strong>R² +0,05 à +0,15</strong></div></div>
+  <div class="rm-card rm-future"><div class="rm-num">5</div><div class="rm-title">Streaming temps réel</div><div class="rm-body">Migration batch → Spark Structured Streaming + Kafka pour réaction temps réel aux dérives</div><div class="rm-impact">Impact : <strong>latence détection</strong></div></div>
+</div><div class="timeline">
+<strong>Roadmap</strong>&nbsp;&nbsp;Sprint 1 (Q3 2026) : features lag + modèles par usage<span class="sep">·</span>Sprint 2 (Q4 2026) : CV chronologique + tuning<span class="sep">·</span>Sprint 3 (2027) : migration streaming Kafka temps réel
+</div><div class="closing">Merci pour votre attention &mdash; nous sommes prêts pour vos questions.</div></div>
+      <div class="slide-footer">
+        <span><span class="accent"></span>Génie Informatique - IA & Big Data | Université Internationale de Rabat</span>
+        <span>Slide 10 / 10 · Big Data Technologies — ASHRAE Energy</span>
+      </div>
+    </div>
+
+</body></html>

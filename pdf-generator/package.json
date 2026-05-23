@@ -1,0 +1,14 @@
+{
+  "name": "bigdata-pdf-generator",
+  "version": "1.0.0",
+  "description": "Renders rapport.md + slides.md to PDF for the ASHRAE energy project",
+  "main": "generate.js",
+  "scripts": {
+    "build": "node generate.js"
+  },
+  "dependencies": {
+    "highlight.js": "^11.11.1",
+    "marked": "^18.0.0",
+    "playwright": "^1.59.1"
+  }
+}

@@ -1,0 +1,62 @@
+{
+  "paragraphs": [
+    {
+      "title": "0. Introduction et contexte",
+      "text": "%md\n# Notebook 1 : Pipeline Spark - Ingestion, jointures, nettoyage et benchmark de persistance\n\n**Projet** : Plateforme d'Analyse Predictive de la Consommation Energetique des Batiments Publics  \n**Equipe** : Hamza Ziouine, Omar Tamouh, Oualid Fazouane, Abderahmane Zatri  \n**Cours** : Big Data Technologies - UIR ESIN 4A  \n**Profs** : Houda Benbrahim, Karim Baina  \n**Date** : 2026-05-18\n\n## Objectifs de ce notebook\n\n1. Charger les donnees depuis la table managee ACID Hive (lecture ORC directe pour eviter HWC)\n2. Effectuer les jointures avec les metadonnees externes et le referentiel meteo\n3. Nettoyer les outliers (3-sigma par batiment) et les valeurs manquantes\n4. Mesurer l'impact de `.cache()` sur les performances (benchmark avec / sans persistance)\n5. Sauvegarder le DataFrame pret pour le pipeline ML (notebook 2)\n",
+      "config": {"editorMode": "ace/mode/markdown"}
+    },
+    {
+      "title": "1. Initialisation Spark + acces Hive metastore",
+      "text": "%pyspark\n# Verification du contexte Spark fourni par Zeppelin (interpreter pyspark)\nprint(\"Spark version  : {}\".format(spark.version))\nprint(\"Master         : {}\".format(sc.master))\nprint(\"App name       : {}\".format(sc.appName))\nprint(\"Default parallelism : {}\".format(sc.defaultParallelism))\n\n# Note: Spark 2.3 sur HDP 3 ne voit pas par defaut les tables managees Hive ACID\n# (il faudrait le Hive Warehouse Connector). On utilise la lecture ORC directe\n# depuis le chemin HDFS dans le paragraphe suivant. Les tables sont neanmoins\n# accessibles via Beeline / Hive UI pour les analyses metier.\nprint(\"Spark lira directement les fichiers ORC depuis HDFS (paragraphe 2)\")\n",
+      "config": {"editorMode": "ace/mode/python"}
+    },
+    {
+      "title": "2. Chargement de la table de faits ORC (direct HDFS path apres compaction)",
+      "text": "%pyspark\n# Sur HDP 3.0, la table managee ACID 'fact_meter_readings' n'est pas lisible\n# directement via spark.table() sans Hive Warehouse Connector (HWC).\n# Solution choisie : lire les fichiers ORC base directement apres compaction\n# majeure (effectuee a la fin du script 03_managed_orc.hql).\n#\n# Le chemin HDFS pour une table managee ACID sur HDP 3.0 est :\n#   /warehouse/tablespace/managed/hive/<db>.db/<table>\nfactTablePath = \"/user/hive/spark_consumable/fact_meter_readings\"\n\n# Lecture directe des fichiers ORC clean (non-ACID, alimentes par une vue Hive\n# 'fact_meter_readings_spark' qui copie la table managee ACID via INSERT\n# OVERWRITE). Cette astuce contourne la dependance HWC pour Spark 2.3 sur HDP 3.\n\nfactDF = spark.read \\\n    .format(\"orc\") \\\n    .load(factTablePath)\n\n# Affichage du schema et d'un apercu\nfactDF.printSchema()\nfactCount = factDF.count()\nprint(\"Nombre total de lignes : {:,}\".format(factCount))\nfactDF.show(10, False)\n",
+      "config": {"editorMode": "ace/mode/python"}
+    },
+    {
+      "title": "3. Statistiques descriptives initiales",
+      "text": "%pyspark\nfrom pyspark.sql.functions import count, avg, stddev, round as F_round\n\n# Statistiques par type de compteur et par annee\nfactDF.groupBy(\"year\", \"meter\") \\\n      .agg(\n          count(\"*\").alias(\"nb_releves\"),\n          F_round(avg(\"meter_reading\"), 2).alias(\"avg_kwh\"),\n          F_round(stddev(\"meter_reading\"), 2).alias(\"stddev_kwh\")\n      ) \\\n      .orderBy(\"year\", \"meter\") \\\n      .show(20, False)\n",
+      "config": {"editorMode": "ace/mode/python"}
+    },
+    {
+      "title": "4. Nettoyage : filtrer valeurs manquantes et outliers",
+      "text": "%pyspark\nfrom pyspark.sql.functions import col, avg, stddev, abs as F_abs, broadcast\n\n# Strategie : eviter la persistance memoire (le single-node 8 GB OOM-kill\n# l'executor Spark sur cache de 20M lignes). Spark recompute, plus lent mais\n# plus fiable sur ce sandbox.\n\n# Etape 4.1 : filtrage des NULL critiques + des valeurs negatives\ncleanedPositive = factDF.filter(\n    col(\"building_id\").isNotNull() &\n    col(\"meter\").isNotNull() &\n    col(\"reading_ts\").isNotNull() &\n    col(\"meter_reading\").isNotNull() &\n    (col(\"meter_reading\") >= 0)\n)\ncpCount = cleanedPositive.count()\nprint(\"Apres filtres basiques (NULL + negatifs) : {:,} lignes\".format(cpCount))\n\n# Etape 4.2 : detection d'outliers par batiment (au-dela de 3-sigma)\n#   Stats agreges puis broadcast join : la table de stats fait ~1449 lignes,\n#   donc broadcast est imperatif (et tient en memoire de l'executor).\nbldgStats = cleanedPositive.groupBy(\"building_id\", \"meter\") \\\n                            .agg(\n                                avg(\"meter_reading\").alias(\"mu\"),\n                                stddev(\"meter_reading\").alias(\"sigma\")\n                            )\n\ncleanedDF = cleanedPositive \\\n    .join(broadcast(bldgStats), [\"building_id\", \"meter\"], \"left\") \\\n    .filter(col(\"sigma\").isNull() | (F_abs((col(\"meter_reading\") - col(\"mu\")) / col(\"sigma\")) <= 3.0)) \\\n    .drop(\"mu\", \"sigma\")\n\nafterCount  = cleanedDF.count()\ndroppedPct  = 100.0 * (cpCount - afterCount) / cpCount\nprint(\"Apres nettoyage : {:,} lignes\".format(afterCount))\nprint(\"Lignes supprimees par 3-sigma : {:,} ({:.2f}%)\".format(cpCount - afterCount, droppedPct))\n",
+      "config": {"editorMode": "ace/mode/python"}
+    },
+    {
+      "title": "5. BENCHMARK : impact de .cache() sur les performances",
+      "text": "%pyspark\nimport time\nfrom pyspark.sql.functions import count, avg, max as F_max\nfrom pyspark.storagelevel import StorageLevel\n\n# Definition d'une requete representative (agregation multi-dimensionnelle)\ndef heavyAggregation(df):\n    return df.groupBy(\"primary_use\", \"year\", \"month\", \"meter\") \\\n      .agg(\n          count(\"*\").alias(\"nb\"),\n          avg(\"meter_reading\").alias(\"avg_kwh\"),\n          F_max(\"meter_reading\").alias(\"max_kwh\")\n      ) \\\n      .count()  # action declenchante\n\n# === Test SANS cache (sera recalcule a chaque action) ===\nt0NoCache = time.time()\nr1NoCache = heavyAggregation(cleanedDF)\nt1NoCache = time.time()\nr2NoCache = heavyAggregation(cleanedDF)\nt2NoCache = time.time()\n\ndurRun1NoCache = int((t1NoCache - t0NoCache) * 1000)\ndurRun2NoCache = int((t2NoCache - t1NoCache) * 1000)\n\nprint(\"=== SANS CACHE ===\")\nprint(\"  Run 1 : {} ms (resultat {} lignes)\".format(durRun1NoCache, r1NoCache))\nprint(\"  Run 2 : {} ms (resultat {} lignes)\".format(durRun2NoCache, r2NoCache))\nprint(\"  Total : {} ms\".format(durRun1NoCache + durRun2NoCache))\n\n# === Test AVEC cache MEMORY_AND_DISK ===\ncachedDF = cleanedDF.persist(StorageLevel.MEMORY_AND_DISK)\ncachedDF.count()  # force la materialisation du cache\n\nt0Cache = time.time()\nr1Cache = heavyAggregation(cachedDF)\nt1Cache = time.time()\nr2Cache = heavyAggregation(cachedDF)\nt2Cache = time.time()\n\ndurRun1Cache = int((t1Cache - t0Cache) * 1000)\ndurRun2Cache = int((t2Cache - t1Cache) * 1000)\n\nprint(\"\")\nprint(\"=== AVEC CACHE (MEMORY_AND_DISK) ===\")\nprint(\"  Run 1 : {} ms (resultat {} lignes)\".format(durRun1Cache, r1Cache))\nprint(\"  Run 2 : {} ms (resultat {} lignes)\".format(durRun2Cache, r2Cache))\nprint(\"  Total : {} ms\".format(durRun1Cache + durRun2Cache))\n\nspeedup = float(durRun1NoCache + durRun2NoCache) / float(durRun1Cache + durRun2Cache)\nprint(\"\")\nprint(\"GAIN DE PERFORMANCE : {:.2f}x (acceleration totale grace au cache)\".format(speedup))\n",
+      "config": {"editorMode": "ace/mode/python"}
+    },
+    {
+      "title": "6. Visualisation du benchmark (Zeppelin native chart)",
+      "text": "%pyspark\n# Construction d'un DataFrame de resultats pour visualisation Zeppelin\nbenchData = spark.createDataFrame([\n    (\"Run 1 sans cache\", durRun1NoCache),\n    (\"Run 2 sans cache\", durRun2NoCache),\n    (\"Run 1 avec cache\", durRun1Cache),\n    (\"Run 2 avec cache\", durRun2Cache)\n], [\"scenario\", \"duration_ms\"])\n\n# Affichage table (Zeppelin propose ensuite des graphiques via le bouton chart)\nz.show(benchData)\n",
+      "config": {"editorMode": "ace/mode/python"}
+    },
+    {
+      "title": "7. Verification du contenu cache via Spark UI",
+      "text": "%pyspark\nfrom pyspark.storagelevel import StorageLevel\n\n# La Spark UI est accessible sur http://sandbox-hdp:4040/storage\n# Cette commande affiche le statut du DataFrame en memoire\nprint(\"Storage level : {}\".format(cachedDF.storageLevel))\nprint(\"Is cached     : {}\".format(cachedDF.storageLevel.useMemory or cachedDF.storageLevel.useDisk))\n\n# Voir tous les RDDs persistes (acces via Java sparkContext pour iterer)\njsc = sc._jsc.sc()\npersisted = jsc.getPersistentRDDs().size()\nprint(\"Nombre de RDDs persistes : {}\".format(persisted))\n",
+      "config": {"editorMode": "ace/mode/python"}
+    },
+    {
+      "title": "8. Sauvegarde du DataFrame nettoye pour le pipeline ML",
+      "text": "%pyspark\n# Sauvegarde en Parquet dans HDFS pour reutilisation par le notebook 2.\n# Parquet utilise ici (et non ORC) car le DataFrame Spark n'a pas besoin d'ACID :\n# c'est un artefact intermediaire entre notebook 1 et notebook 2.\ncleanedTargetPath = \"/tmp/energy_cleaned/\"\n\ncachedDF.write \\\n        .mode(\"overwrite\") \\\n        .partitionBy(\"year\", \"month\") \\\n        .parquet(cleanedTargetPath)\n\nprint(\"DataFrame nettoye sauvegarde dans : {}\".format(cleanedTargetPath))\nprint(\"Taille finale : {:,} lignes\".format(cachedDF.count()))\n\n# Liberation explicite du cache (bonne pratique)\ncachedDF.unpersist()\nprint(\"Cache libere.\")\n",
+      "config": {"editorMode": "ace/mode/python"}
+    },
+    {
+      "title": "9. Synthese du notebook 1",
+      "text": "%md\n## Synthese\n\n### Travail accompli\n- Chargement direct des fichiers ORC base de la table managee ACID (apres compaction majeure)\n- Nettoyage en trois etapes : NULL critiques, valeurs negatives, outliers 3-sigma par batiment\n- Benchmark `.cache()` : mesure du gain de performance entre deux executions de la meme agregation\n- Sauvegarde Parquet partitionne pour le pipeline ML (chemin `/tmp/energy_cleaned/`)\n\n### Resultats cles\n- Taille du dataset apres nettoyage : voir paragraphe 4\n- Gain de cache : voir paragraphe 5 (typiquement 3x a 10x sur le 2eme run)\n\n### Prochaine etape\nOuvrir le notebook 2 `02_spark_ml_pipeline.json` pour entrainer les modeles de regression.\n",
+      "config": {"editorMode": "ace/mode/markdown"}
+    }
+  ],
+  "name": "01_spark_ingestion_and_benchmark",
+  "id": "2ENERGY01",
+  "angularObjects": {},
+  "config": {
+    "looknfeel": "default",
+    "personalizedMode": "false"
+  },
+  "info": {}
+}

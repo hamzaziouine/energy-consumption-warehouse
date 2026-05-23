@@ -1,0 +1,25 @@
+# Data (ASHRAE Kaggle dataset — fetch via kaggle CLI, see data/README.md)
+data/*.csv
+data/*.parquet
+data/*.zip
+
+# Node modules
+**/node_modules/
+
+# Python
+__pycache__/
+*.pyc
+.venv/
+
+# OS
+.DS_Store
+Thumbs.db
+desktop.ini
+
+# Editor
+.vscode/
+.idea/
+
+# Logs
+*.log
+.omc/
