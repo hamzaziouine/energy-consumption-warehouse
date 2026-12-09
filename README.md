@@ -19,7 +19,7 @@ Built on the ASHRAE Energy Prediction dataset to demonstrate that an HDP-class w
 | Compute | Spark 2.3 (PySpark) inside Zeppelin |
 | Modeling | `LinearRegression`, `RandomForestRegressor`, `GBTRegressor` (Spark MLlib) |
 | Orchestration | Bash + Ambari REST PUTs |
-| Output | Pandoc/Playwright PDF generator (Mamounia navy+gold theme) |
+| Output | Pandoc/Playwright PDF generator |
 
 ## Architecture
 
@@ -71,16 +71,16 @@ R2 is low: no lag features and a 5 % sample on one 8 GB node.
 ## Layout
 
 ```
-scripts/hive/           6 HQL scripts (00..07) + run_all_hive.sh orchestrator
+scripts/hive/           7 HQL scripts (01..07) + HDFS setup script + run_all_hive.sh orchestrator
 scripts/                bootstrap_hdp_services.sh, start_sandbox.sh,
                         train_models.py, bundle_submission.sh,
                         health.sh, test_check_constraint.sh
 notebooks/              2 Zeppelin notebooks (PySpark)
                         01_spark_ingestion_and_benchmark.json
                         02_spark_ml_pipeline.json
-rapport/                rapport.md/pdf (28p), slides.md/pdf (11)
+rapport/                rapport.md, slides.md (French)
 data/                   ASHRAE CSVs — gitignored, see data/README.md
-screenshots/            Figures 1-6 (Ambari, NameNode, YARN, Zeppelin)
+screenshots/            Figures 1-7 (Ambari, NameNode, YARN, Zeppelin)
 pdf-generator/          Markdown → Pandoc → Playwright → PDF pipeline
 ```
 
