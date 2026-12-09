@@ -23,10 +23,8 @@ const { chromium } = require('playwright');
 const PROJECT_ROOT  = path.resolve(__dirname, '..');
 const RAPPORT_MD    = path.join(PROJECT_ROOT, 'rapport', 'rapport.md');
 const SLIDES_MD     = path.join(PROJECT_ROOT, 'rapport', 'slides.md');
-const CHEAT_MD      = path.join(PROJECT_ROOT, 'rapport', 'cheat_sheet.md');
 const RAPPORT_PDF   = path.join(PROJECT_ROOT, 'rapport', 'rapport.pdf');
 const SLIDES_PDF    = path.join(PROJECT_ROOT, 'rapport', 'slides.pdf');
-const CHEAT_PDF     = path.join(PROJECT_ROOT, 'rapport', 'cheat_sheet.pdf');
 
 const TEAM = [
   { name: 'Hamza Ziouine' },
@@ -134,7 +132,7 @@ function stripFrontMatter(md) {
 }
 
 function teamHTML() {
-  return TEAM.map(t => `${t.name} <span style="color:${C.textLight}">— N° ${t.num}</span>`).join('<br>');
+  return TEAM.map(t => t.name).join('<br>');
 }
 
 function extractToc(md) {
@@ -1478,7 +1476,7 @@ function buildRapportHTML(md) {
       <div class="cover-rule"></div>
       <div class="cover-subtitle">Hortonworks Data Platform 3.0 · Apache Hive · Apache Spark MLlib · Apache Zeppelin</div>
       <table class="cover-table">
-        <tr><td class="label">Equipe</td><td>${TEAM.map(t => `${t.name} (N° ${t.num})`).join('<br>')}</td></tr>
+        <tr><td class="label">Equipe</td><td>${TEAM.map(t => t.name).join('<br>')}</td></tr>
         <tr><td class="label">Filière</td><td>Génie Informatique — Spécialité IA &amp; Big Data</td></tr>
         <tr><td class="label">Module</td><td>Big Data Technologies (S8 — ESIN 4A)</td></tr>
         <tr><td class="label">Professeurs</td><td>${PROFS}</td></tr>
@@ -1541,7 +1539,7 @@ function buildSlidesHTML(md) {
       <div class="cover-rule-slide"></div>
       <div class="cover-team">
         <div class="lead">Equipe</div>
-        ${TEAM.map(t => `<div>${t.name} <span class="num">— N° ${t.num}</span></div>`).join('')}
+        ${TEAM.map(t => `<div>${t.name}</div>`).join('')}
         <div class="meta">Genie Informatique · IA &amp; Big Data</div>
         <div class="meta">Universite Internationale de Rabat · S8 — ESIN 4A</div>
         <div class="date">Soutenance · Mai 2026</div>
@@ -1558,62 +1556,6 @@ function buildSlidesHTML(md) {
 
   ${slidesHTML}
 
-</body></html>`;
-}
-
-// ── CHEAT SHEET HTML (reuse rapport CSS, simpler cover) ─────────────────────
-
-function buildCheatHTML(md) {
-  const stripped = stripFrontMatter(md);
-  const html = marked.parse(stripped);
-  return `<!DOCTYPE html>
-<html lang="fr"><head><meta charset="UTF-8">
-<title>Cheat Sheet — Equipe Big Data</title>
-<style>${rapportCSS()}
-  /* Cheat sheet overrides : skip cover/TOC machinery */
-  h1 { page-break-before: auto; }
-  h1:first-of-type { margin-top: 0; }
-  .cheat-cover {
-    page-break-after: always;
-    min-height: 245mm;
-    display: flex;
-    flex-direction: column;
-    background: white;
-  }
-  .cheat-cover .top-bar { height: 4px; background: ${C.teal}; }
-  .cheat-cover .body {
-    flex: 1;
-    display: flex;
-    flex-direction: column;
-    align-items: center;
-    text-align: center;
-    padding: 50mm 15mm;
-  }
-  .cheat-cover .uni { color: ${C.navy}; font-size: 11pt; letter-spacing: 1.5pt; font-weight: 600; text-transform: uppercase; margin-bottom: 30mm; }
-  .cheat-cover .label { color: ${C.teal}; font-size: 10pt; font-weight: 700; letter-spacing: 2pt; text-transform: uppercase; margin-bottom: 6mm; }
-  .cheat-cover .title { font-family: 'Merriweather', Georgia, serif; font-size: 28pt; font-weight: 900; color: ${C.navy}; line-height: 1.2; max-width: 150mm; margin-bottom: 4mm; }
-  .cheat-cover .rule { width: 60mm; height: 2pt; background: ${C.teal}; margin: 4mm auto 6mm auto; }
-  .cheat-cover .sub { font-family: 'Merriweather', Georgia, serif; font-style: italic; font-size: 13pt; color: ${C.navyDark}; max-width: 140mm; }
-  .cheat-cover .stamp { margin-top: auto; padding: 6mm 10mm; background: ${C.bgTint}; border-left: 3pt solid ${C.gold}; max-width: 140mm; text-align: left; font-size: 10pt; }
-  .cheat-cover .stamp strong { color: ${C.navy}; }
-</style>
-</head><body>
-  <div class="cheat-cover">
-    <div class="top-bar"></div>
-    <div class="body">
-      <div class="uni">Universite Internationale de Rabat — ESIN 4A</div>
-      <div class="label">Cheat Sheet Equipe — Document Interne</div>
-      <h1 class="title">Soutenance Big Data Technologies</h1>
-      <div class="rule"></div>
-      <div class="sub">Tout ce qu'il faut savoir pour la soutenance ASHRAE Energy en 5 minutes de lecture</div>
-      <div class="stamp">
-        <strong>Equipe :</strong> Hamza Ziouine · Omar Tamouh · Oualid Fazouane · Abderahmane Zatri<br>
-        <strong>Soutenance :</strong> Mai 2026 · Duree 10 min · Q&amp;A ~5 min<br>
-        <strong>Confidentialite :</strong> document interne — NE PAS partager au jury
-      </div>
-    </div>
-  </div>
-  <div class="content">${html}</div>
 </body></html>`;
 }
 
@@ -1676,12 +1618,6 @@ async function main() {
     const html = buildSlidesHTML(md);
     fs.writeFileSync(path.join(__dirname, 'slides.html'), html, 'utf-8');
     await renderPDF({ html, outPath: SLIDES_PDF, label: 'Slides', withChrome: false });
-  }
-  if (which === 'cheatsheet' || which === 'cheat' || which === 'all') {
-    const md = fs.readFileSync(CHEAT_MD, 'utf-8');
-    const html = buildCheatHTML(md);
-    fs.writeFileSync(path.join(__dirname, 'cheat_sheet.html'), html, 'utf-8');
-    await renderPDF({ html, outPath: CHEAT_PDF, label: 'Cheat Sheet', withChrome: true });
   }
 
   console.log('\nDone.');

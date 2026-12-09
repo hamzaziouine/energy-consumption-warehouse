@@ -9,7 +9,7 @@ from pathlib import Path
 sys.stdout = io.TextIOWrapper(sys.stdout.buffer, encoding='utf-8')
 
 ROOT = Path(__file__).resolve().parent.parent / "rapport"
-FILES = ["rapport.md", "slides.md", "cheat_sheet.md"]
+FILES = ["rapport.md", "slides.md"]
 
 # Pass 2: high-frequency missed words observed in rendered PDF.
 SUBS = {

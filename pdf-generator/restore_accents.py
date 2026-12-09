@@ -1,6 +1,6 @@
 # -*- coding: utf-8 -*-
 """
-Restore French accents in rapport.md, slides.md, cheat_sheet.md.
+Restore French accents in rapport.md, slides.md.
 
 Strategy: dictionary of unambiguous accent restorations applied with
 word-boundary regex. Skips context-dependent words ("a"/"à", "ou"/"où",
@@ -16,7 +16,7 @@ from pathlib import Path
 sys.stdout = io.TextIOWrapper(sys.stdout.buffer, encoding='utf-8')
 
 ROOT = Path(__file__).resolve().parent.parent / "rapport"
-FILES = ["rapport.md", "slides.md", "cheat_sheet.md"]
+FILES = ["rapport.md", "slides.md"]
 
 # Unambiguous accent restorations. Both case forms listed where the word
 # can appear capitalised in headings/titles.

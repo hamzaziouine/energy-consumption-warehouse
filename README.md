@@ -54,7 +54,7 @@ Built on the ASHRAE Energy Prediction dataset to demonstrate that an HDP-class w
 - **No sampling, no LIMIT.** Full 20.2M rows survive the pipeline; `SELECT COUNT(*)` on `fact_meter_readings` returns 20,216,100 at demo time.
 - **Cache benchmarks** measured: same aggregation × 2 runs with/without `.cache()` shows ×6.7 to ×70 speedups depending on shape.
 - **Chronological split** (months 1–10 train, 11–12 test) — random splits would leak weather seasonality.
-- **Full reproducibility**: `RESUME.md` is a clean-room runbook from `docker pull` to final PDF.
+- **Reproducible run order**: see [How to run](#how-to-run) below.
 
 ## Layout
 
@@ -67,33 +67,21 @@ notebooks/              2 Zeppelin notebooks (PySpark)
                         01_spark_ingestion_and_benchmark.json
                         02_spark_ml_pipeline.json
 rapport/                rapport.md/pdf (28p), slides.md/pdf (11)
-submission/             Final deliverables bundle
 data/                   ASHRAE CSVs — gitignored, see data/README.md
 screenshots/            Figures 1-6 (Ambari, NameNode, YARN, Zeppelin)
 pdf-generator/          Markdown → Pandoc → Playwright → PDF pipeline
 ```
 
-## Reproducing the pipeline
+## How to run
 
-`RESUME.md` is the canonical runbook. Short version:
-
-```bash
-# 1. Bring up the HDP sandbox (~10 min boot)
-bash scripts/start_sandbox.sh
-
-# 2. Fetch ASHRAE dataset (~2.5 GB)
-kaggle competitions download -c ashrae-energy-prediction -p data/
-
-# 3. Ingest CSVs into HDFS + build the warehouse
-docker exec sandbox-hdp bash /tmp/project/scripts/hive/00_hdfs_setup.sh
-docker exec sandbox-hdp bash /tmp/project/scripts/run_all_hive.sh
-
-# 4. Import the two Zeppelin notebooks at http://localhost:9995
-#    Run paragraphs top-to-bottom; capture screenshots
-
-# 5. Build PDFs
-cd pdf-generator && node generate.js all
-```
+1. `docker pull hortonworks/sandbox-hdp:3.0.1` and `docker pull hortonworks/sandbox-proxy:1.0`.
+2. Download the ASHRAE CSVs into `data/` (see [`data/README.md`](data/README.md)).
+3. `bash scripts/start_sandbox.sh` (first boot only; it recreates the container). To restart an existing sandbox: `docker start sandbox-hdp sandbox-proxy`, then `scripts/bootstrap_hdp_services.sh`.
+4. `docker cp` the project into the container (`/tmp/project/`).
+5. `scripts/hive/00_hdfs_setup.sh`: load the CSVs into HDFS.
+6. `scripts/run_all_hive.sh`: runs `scripts/hive/01..07` in order.
+7. In Zeppelin (`http://localhost:9995`), import and run `notebooks/01_spark_ingestion_and_benchmark.json`, then `notebooks/02_spark_ml_pipeline.json`.
+8. Optional PDFs: `cd pdf-generator && node generate.js all`.
 
 ## Context
 
