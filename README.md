@@ -1,14 +1,14 @@
 # Energy Consumption Warehouse & Prediction Platform
 
-A distributed data warehouse and ML pipeline for hourly electric-meter readings across thousands of public buildings (schools, offices, hospitals, sports facilities) over a 3-year window — **20.2 million records** ingested end-to-end on a single-node Hadoop sandbox.
+A distributed data warehouse and ML pipeline for hourly electric-meter readings across 1,449 public buildings (schools, offices, hospitals, sports facilities) over 2016 (the labelled year) — **20.2 million records** ingested end-to-end on a single-node Hadoop sandbox.
 
-Built on the ASHRAE Energy Prediction dataset to demonstrate that an HDP-class warehouse can handle the full row count without sampling, and to compare three regression models for peak-load forecasting.
+Built on the ASHRAE Energy Prediction dataset to demonstrate that an HDP-class warehouse can handle the full row count without sampling, and to compare three regression baselines for hourly consumption.
 
 ## What it does
 
-1. **Forecast consumption peaks** so an energy buyer can negotiate supply contracts.
-2. **Detect anomalous buildings** whose usage drifts from peers in the same `primary_use` category.
-3. **Project per-service budgets** with chronological splits (not random) for honest evaluation.
+1. **Compare three regression baselines for hourly consumption** (Linear Regression, Random Forest, GBT in Spark MLlib).
+2. **Per-building-type error analysis** (MAE and RMSE by `primary_use`).
+3. **Chronological split, not random**: train on January to October 2016, test on November and December.
 
 ## Stack
 
@@ -51,10 +51,22 @@ Built on the ASHRAE Energy Prediction dataset to demonstrate that an HDP-class w
 
 ## Highlights
 
-- **No sampling, no LIMIT.** Full 20.2M rows survive the pipeline; `SELECT COUNT(*)` on `fact_meter_readings` returns 20,216,100 at demo time.
-- **Cache benchmarks** measured: same aggregation × 2 runs with/without `.cache()` shows ×6.7 to ×70 speedups depending on shape.
+- **Full data in Hive.** All 20.2M rows are loaded into the fact table (per the report). **ML on a 5 % sample**, split by time: 835,017 train rows (Jan-Oct), 169,789 test rows (Nov-Dec).
+- **Measured:** `.cache()` gives 1.70x on the benchmark aggregation. Hive timings (about 70x with materialized-view rewrite, about 7x with vectorized ORC) are indicative single-run figures.
 - **Chronological split** (months 1–10 train, 11–12 test) — random splits would leak weather seasonality.
 - **Reproducible run order**: see [How to run](#how-to-run) below.
+
+## Results
+
+Test set (Nov-Dec 2016, 5 % sample), from [`.pipeline_results.json`](.pipeline_results.json):
+
+| Model | R2 | RMSE | MAE |
+|---|---:|---:|---:|
+| GBT | 0.139 | 2,487.55 | 381.60 |
+| Random Forest | 0.059 | 2,600.26 | 394.76 |
+| Linear Regression | 0.036 | 2,631.75 | 447.83 |
+
+R2 is low: no lag features and a 5 % sample on one 8 GB node.
 
 ## Layout
 
