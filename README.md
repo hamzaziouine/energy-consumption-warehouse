@@ -97,5 +97,7 @@ pdf-generator/          Markdown → Pandoc → Playwright → PDF pipeline
 
 ## Context
 
-Academic project — UIR ESIN 4A, Big Data Technologies (Pr. Karim Baïna). Defended 2026-05-20.
+Academic project — UIR ESIN 4A, Big Data Technologies. Defended 2026-05-20.
 Team: Ziouine, Tamouh, Fazouane, Zatri.
+
+Code is MIT licensed. Reports and slides remain the team's.
