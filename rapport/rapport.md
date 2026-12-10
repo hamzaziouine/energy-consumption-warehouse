@@ -200,7 +200,7 @@ La même agrégation par `primary_use` sans filtre temporel scanne toutes les pa
 
 ### Test 3 : query rewrite vers MV
 
-L'agrégation `SUM(meter_reading) GROUP BY site_id, year, month` est automatiquement réécrite vers `mv_monthly_consumption`. Le plan EXPLAIN affiche un `TableScan mv_monthly_consumption` au lieu de `fact_meter_readings`. Gain de latence expérimentale (a noter après exécution) : ~50x.
+L'agrégation `SUM(meter_reading) GROUP BY site_id, year, month` est automatiquement réécrite vers `mv_monthly_consumption`. Le plan EXPLAIN affiche un `TableScan mv_monthly_consumption` au lieu de `fact_meter_readings`. Gain de latence mesuré (exécution unique, voir Tableau 4) : ~70× (28,1 s contre 0,4 s).
 
 ### Test 4 : vectorized exécution
 
