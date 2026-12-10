@@ -1,7 +1,7 @@
 /**
  * Big Data — ASHRAE Energy Project PDF Generator
  *
- * Style: matches the Mamounia 2025 internship report — UIR academic look
+ * Style: academic report look
  *   - Navy + teal accents, justified body, header/footer bars
  *   - Strict page-break-inside on tables, code blocks, callouts
  *   - Generous widows/orphans to avoid orphaned lines
@@ -39,7 +39,7 @@ const COURSE     = "Génie Informatique - IA & Big Data | Université Internatio
 const PROFS      = "Pr. Houda Benbrahim, Pr. Karim Baïna";
 const SHORT_PROJ = "Big Data Technologies — ASHRAE Energy";
 
-// ── COLOR PALETTE (Mamounia 2025 — navy + teal) ─────────────────────────────
+// ── COLOR PALETTE (report style — navy + teal) ──────────────────────────────
 
 const C = {
   navy:        '#1B2F4E',
@@ -1601,7 +1601,7 @@ async function renderPDF({ html, outPath, label, withChrome }) {
 
 async function main() {
   console.log('='.repeat(64));
-  console.log('  Big Data — ASHRAE Energy PDF Generator (Mamounia 2025 style)');
+  console.log('  Big Data — ASHRAE Energy PDF Generator (report style)');
   console.log('='.repeat(64));
   setupMarked();
 

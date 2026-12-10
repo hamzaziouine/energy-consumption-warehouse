@@ -71,7 +71,6 @@ rm -f "${TMP_DIR}/project/scripts/fill_rapport.py"          # internal
 rm -f "${TMP_DIR}/project/rapport/cheat_sheet.md"           # team-only soutenance prep
 
 # 5. Local state + dotfiles
-find "${TMP_DIR}/project" -name '.omc' -type d -exec rm -rf {} + 2>/dev/null
 find "${TMP_DIR}/project" -name '.hdp_pull*' -delete 2>/dev/null
 find "${TMP_DIR}/project" -name '.spark_setting*' -delete 2>/dev/null
 find "${TMP_DIR}/project" -name '.nb_ids.env' -delete 2>/dev/null

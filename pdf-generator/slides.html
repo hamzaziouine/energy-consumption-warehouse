@@ -1025,7 +1025,7 @@
   <div class="choice-card"><div class="choice-icon">3</div><div class="choice-title">Contraintes Hive 3</div><div class="choice-body"><code>PK DISABLE NOVALIDATE RELY</code> + <code>NOT NULL</code> inline. Le <strong>RELY</strong> active le query rewrite sans coût d'enforcement.</div></div>
   <div class="choice-card"><div class="choice-icon">4</div><div class="choice-title">Materialized Views</div><div class="choice-body">REBUILD manuel + <code>ENABLE REWRITE</code>. Le CBO réécrit automatiquement les requêtes vers la MV.</div></div>
 </div><div class="summary-box">
-<strong>Résultat combiné</strong> Hive 3 ACID + partition pruning + bucketing + MV avec query rewrite = <strong>×70</strong> sur les dashboards mensuels, <strong>×7</strong> sur les agrégations vectorized, le tout sans coût d'enforcement sur la PRIMARY KEY grâce à <code>RELY</code>.
+<strong>Mesures indicatives (single-run)</strong> la requête mensuelle réécrite vers la MV passe de 28,1 s à 0,4 s (<strong>~70×</strong> vs scan complet), le vectorized reader sur ORC donne <strong>~7×</strong>, le tout sans coût d'enforcement sur la PRIMARY KEY grâce à <code>RELY</code>.
 </div></div>
       <div class="slide-footer">
         <span><span class="accent"></span>Génie Informatique - IA & Big Data | Université Internationale de Rabat</span>

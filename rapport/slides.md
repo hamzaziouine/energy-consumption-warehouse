@@ -70,7 +70,7 @@ date: "Mai 2026 - UIR ESIN 4A"
 </div>
 
 <div class="summary-box">
-<strong>Résultat combiné</strong> Hive 3 ACID + partition pruning + bucketing + MV avec query rewrite = <strong>×70</strong> sur les dashboards mensuels, <strong>×7</strong> sur les agrégations vectorized, le tout sans coût d'enforcement sur la PRIMARY KEY grâce à <code>RELY</code>.
+<strong>Mesures indicatives (single-run)</strong> la requête mensuelle réécrite vers la MV passe de 28,1 s à 0,4 s (<strong>~70×</strong> vs scan complet), le vectorized reader sur ORC donne <strong>~7×</strong>, le tout sans coût d'enforcement sur la PRIMARY KEY grâce à <code>RELY</code>.
 </div>
 
 # Slide 4 : EXPLAIN benchmark
